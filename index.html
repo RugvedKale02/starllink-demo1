@@ -104,6 +104,15 @@ details[open] p{animation:answer .45s ease}
 .thumbs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .thumbs img{width:42px;height:42px;object-fit:contain;background:#fff;border:2px solid transparent;border-radius:6px;cursor:pointer}
 .thumbs img.on{border-color:var(--gold)}
+.card details{margin:8px 0 0;padding:8px;text-align:left}
+.card details:hover{transform:none}
+.card details ul{padding-left:18px;margin-top:6px}
+.card details{background:#8f6bff1a;border-color:var(--accent);border-radius:14px}
+.card details summary{color:var(--gold)}
+.card details ul{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0;margin-top:10px;list-style:none}
+.card details li{background:#0e0b1fcc;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:.82rem;font-weight:600}
+.card details li span{display:block;font-size:1.4rem}
+.card details[open] li{animation:answer .4s ease backwards}
 </style>
 </head>
 <body>
@@ -121,7 +130,7 @@ details[open] p{animation:answer .45s ease}
 <main>
   <h2 class="reveal" id="shop">Products</h2>
   <input id="q" type="search" placeholder="Search products" aria-label="Search products"><div id="tabs"></div><select id="sort" aria-label="Sort products"><option value="0">Featured order</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select><div class="grid" id="grid"></div>
-  <p>Tap a product to add it to your enquiry. Prices and stock are confirmed on WhatsApp.</p>
+  <p>Tap a product to add it to your enquiry. Listed prices exclude taxes. Price and stock are confirmed on WhatsApp.</p>
   <h2 class="reveal">Repair and service</h2>
   <div class="grid">
     <div class="card reveal"><h3>🔧 Motherboard repair</h3><p>Laptop and desktop boards.</p></div>
@@ -360,6 +369,60 @@ cards.forEach(card => {
     test.src = src;
   };
   next(2);
+});
+// SPECS: the key is the photo name without .jpg. Separate each point with |
+const specs = {
+  "omnibook": "AMD Ryzen 5|16 GB RAM|512 GB storage|15.6 inch screen|Windows 11|1 year warranty",
+  "asus": "Intel Core i5|16 GB RAM|512 GB storage|16 inch screen|Black",
+  "hp-i3": "Intel Core i3-1315U|8 GB RAM|512 GB SSD|15.6 inch FHD screen|Windows 11 Home|1 year warranty",
+  "prodesk": "Intel Core i5|8 GB RAM|512 GB NVMe SSD|Small form factor",
+  "laser1188": "Print, copy, scan|Black and white|USB, Wi-Fi, Ethernet|A4, Letter, Legal|3 year warranty",
+};
+cards.forEach(card => {
+  const product = products.find(p => p[0].toLowerCase() === card.dataset.name);
+  const text = specs[product[2].replace("images/", "").replace(".jpg", "")];
+  if (!text) return;
+  const box = document.createElement("details");
+  box.innerHTML = "<summary>✨ View specs</summary><ul>" + text.split("|").map((s, i) => {
+    const rules = [[/ryzen|intel/i,"⚙️"],[/ram/i,"🧠"],[/storage|ssd/i,"💾"],[/screen/i,"🖥️"],[/windows/i,"🪟"],[/warranty/i,"🛡️"],[/usb|wi-fi/i,"📶"],[/print/i,"🖨️"],[/a4/i,"📄"],[/black/i,"🎨"],[/form/i,"📦"]];
+    const icon = (rules.find(r => r[0].test(s)) || [0, "✅"])[1];
+    return `<li style="animation-delay:${i * 70}ms"><span>${icon}</span>${s}</li>`;
+  }).join("") + "</ul>";
+  card.querySelector(".price").after(box);
+});
+// listing photos (IndiaMART)
+const photos = {
+  "hp-i3": ['SELLER/Default/2025/12/570859780/JM/AY/BO/95919221/hp-15-fd0465tu-core-i3-laptop-500x500.jpg', 'SELLER/Default/2025/12/570860698/CW/HH/DO/95919221/hp-15-fd0465tu-core-i3-laptop-500x500.jpg', 'SELLER/Default/2025/12/570860558/OH/TK/TN/95919221/hp-15-fd0465tu-core-i3-laptop-500x500.jpg', 'SELLER/Default/2025/12/570860432/WK/ER/HR/95919221/hp-15-fd0465tu-core-i3-laptop-500x500.jpg', 'SELLER/Default/2025/12/570860323/SO/IL/WC/95919221/hp-15-fd0465tu-core-i3-laptop-500x500.jpg', 'SELLER/Default/2025/12/570860215/JE/SF/BJ/95919221/hp-15-fd0465tu-core-i3-laptop-500x500.jpg', 'SELLER/Default/2025/12/570859989/SS/ZI/XC/95919221/hp-15-fd0465tu-core-i3-laptop-500x500.jpg'],
+  "omnibook": ['SELLER/Default/2025/12/570852126/CV/EA/LK/95919221/hp-omnibook-3-15-fn0007au-500x500.png', 'IOS/Default/2025/12/570807165/UJ/RG/JD/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/570807166/FT/JB/TW/95919221/product-jpeg-500x500.jpeg', 'SELLER/Default/2025/12/570851907/XF/NY/DH/95919221/hp-omnibook-3-15-fn0007au-500x500.png', 'SELLER/Default/2025/12/570851726/NH/KD/GS/95919221/hp-omnibook-3-15-fn0007au-500x500.png'],
+  "asus": ['IOS/Default/2025/12/566492914/KI/AA/WT/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/566492144/QZ/WH/MO/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/566492138/UN/YT/VE/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/566492143/NQ/YF/PR/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/566492146/FS/PZ/YW/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/566492139/TQ/HI/TB/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/566492142/TR/GN/TE/95919221/product-jpeg-500x500.jpeg'],
+  "prodesk": ['IOS/Default/2025/12/570806810/ZT/QW/JK/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/570806813/AK/FY/OR/95919221/product-jpeg-500x500.jpeg'],
+  "laser1188": ['IOS/Default/2025/12/568892746/UL/ME/HZ/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/568892747/PW/EA/MD/95919221/product-jpeg-500x500.jpeg', 'IOS/Default/2025/12/568892758/ZK/PM/WT/95919221/product-jpeg-500x500.jpeg'],
+};
+cards.forEach(card => {
+  const product = products.find(p => p[0].toLowerCase() === card.dataset.name);
+  const list = photos[product[2].replace("images/", "").replace(".jpg", "")];
+  if (!list) return;
+  const pic = card.querySelector(".pic");
+  const row = card.querySelector(".thumbs");
+  const main = document.createElement("img");
+  main.alt = product[0];
+  main.onerror = () => { main.onerror = () => main.replaceWith(product[3]); main.src = product[2]; };
+  main.src = "https://5.imimg.com/data5/" + list[0];
+  pic.replaceChildren(main);
+  row.replaceChildren();
+  list.forEach((path, i) => {
+    const t = document.createElement("img");
+    t.src = "https://5.imimg.com/data5/" + path;
+    t.alt = "Photo " + (i + 1);
+    t.tabIndex = 0;
+    t.className = i ? "" : "on";
+    t.onerror = () => t.remove();
+    t.onclick = t.onkeydown = () => {
+      main.src = t.src;
+      [...row.children].forEach(x => x.classList.toggle("on", x === t));
+    };
+    row.append(t);
+  });
 });
 </script>
 </body>
