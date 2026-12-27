@@ -378,6 +378,23 @@ const specs = {
   "prodesk": "Intel Core i5|8 GB RAM|512 GB NVMe SSD|Small form factor",
   "laser1188": "Print, copy, scan|Black and white|USB, Wi-Fi, Ethernet|A4, Letter, Legal|3 year warranty",
 };
+// basics taken from the product names; replace with full specs when the shop confirms them
+Object.assign(specs, {
+  "elitebook-g6": "HP|EliteBook 840 G6|Laptop|Refurbished",
+  "elitebook-g3": "HP|EliteBook 840 G3|Laptop|Refurbished",
+  "dell": "Dell|Latitude 5410|Laptop|Refurbished",
+  "e480": "Lenovo|ThinkPad E480|Laptop|Refurbished",
+  "l14": "Lenovo|ThinkPad L14|Laptop|Refurbished",
+  "mfp323": "HP|MFP 323dnw|Laser printer",
+  "l8050": "Epson|EcoTank L8050|Ink tank photo printer",
+  "s500": "HP|S500|Wireless mouse",
+  "km260": "HP|KM260|Wireless mouse and keyboard",
+  "camera": "Hikvision|2 MP|Bullet camera",
+  "np": "Net Protector|Total Security software",
+  "tally": "Tally|Accounting software",
+  "vyapar": "Vyapar|Accounting software",
+  "repair": "Laptop repair service",
+});
 cards.forEach(card => {
   const product = products.find(p => p[0].toLowerCase() === card.dataset.name);
   const text = specs[product[2].replace("images/", "").replace(".jpg", "")];
@@ -389,6 +406,12 @@ cards.forEach(card => {
     return `<li style="animation-delay:${i * 70}ms"><span>${icon}</span>${s}</li>`;
   }).join("") + "</ul>";
   card.querySelector(".price").after(box);
+  const ask = document.createElement("a");
+  ask.href = "https://wa.me/919970204620?text=" + encodeURIComponent("Hi, please share full details of " + product[0]);
+  ask.target = "_blank";
+  ask.textContent = "Ask for full details";
+  ask.style.color = "var(--gold)";
+  box.append(ask);
 });
 // listing photos (IndiaMART)
 const photos = {
